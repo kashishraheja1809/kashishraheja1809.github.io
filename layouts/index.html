@@ -3,6 +3,10 @@
 <html lang="en">
 <head>
 {{ partial "head.html" . }}
+<script type="importmap">
+  {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -238,24 +242,40 @@
       <span class="section__index">05</span>
       <h2>Let's talk</h2>
     </div>
-    <p class="contact__big reveal">
-      Building something that needs to <span class="gradient-text">scale</span>, <span class="gradient-text">move money</span> or <span class="gradient-text">think</span>?
-    </p>
-    <a class="contact__email magnetic reveal" href="mailto:{{ $p.contact.email }}">
-      <span>{{ $p.contact.email }}</span>{{ partial "icon.html" "arrow" }}
-    </a>
-    <div class="contact__links reveal">
-      <a class="social" href="{{ $p.contact.linkedin }}" target="_blank" rel="noopener">{{ partial "icon.html" "linkedin" }}<span>LinkedIn</span></a>
-      <a class="social" href="{{ $p.contact.github }}" target="_blank" rel="noopener">{{ partial "icon.html" "github" }}<span>GitHub</span></a>
-      <a class="social" href="tel:{{ $p.contact.phone_link }}">{{ partial "icon.html" "phone" }}<span>{{ $p.contact.phone }}</span></a>
-      <a class="social" href="{{ $p.contact.resume | relURL }}" target="_blank" rel="noopener">{{ partial "icon.html" "download" }}<span>Résumé</span></a>
+    <div class="contact__grid">
+      <div class="contact__main">
+        <p class="contact__big reveal">
+          Building something that needs to <span class="gradient-text">scale</span>, <span class="gradient-text">move money</span> or <span class="gradient-text">think</span>?
+        </p>
+        <a class="contact__email magnetic reveal" href="mailto:{{ $p.contact.email }}">
+          <span>{{ $p.contact.email }}</span>{{ partial "icon.html" "arrow" }}
+        </a>
+        <div class="contact__links reveal">
+          <a class="social" href="{{ $p.contact.linkedin }}" target="_blank" rel="noopener">{{ partial "icon.html" "linkedin" }}<span>LinkedIn</span></a>
+          <a class="social" href="{{ $p.contact.github }}" target="_blank" rel="noopener">{{ partial "icon.html" "github" }}<span>GitHub</span></a>
+          <a class="social" href="tel:{{ $p.contact.phone_link }}">{{ partial "icon.html" "phone" }}<span>{{ $p.contact.phone }}</span></a>
+          <a class="social" href="{{ $p.contact.resume | relURL }}" target="_blank" rel="noopener">{{ partial "icon.html" "download" }}<span>Résumé</span></a>
+        </div>
+      </div>
+
+      {{- $robot := resources.Get "js/robot.js" | minify | fingerprint }}
+      <figure class="hello reveal" data-robot="{{ $robot.RelPermalink }}">
+        <button class="hello__stage" type="button" aria-label="Wave hello">
+          <span class="hello__ring" aria-hidden="true"></span>
+          <canvas class="hello__robot" aria-hidden="true"></canvas>
+          <span class="hello__loader" aria-hidden="true"></span>
+          <span class="hello__hand" aria-hidden="true">👋</span>
+          <span class="hello__bubble" aria-hidden="true">Hey there! Thanks for stopping by.</span>
+        </button>
+        <figcaption class="hello__hint mono"><span class="hello__hint-hover">Hover to say hi</span><span class="hello__hint-tap">Tap to say hi</span></figcaption>
+      </figure>
     </div>
   </section>
 </main>
 
 <footer class="footer">
   <span>© {{ now.Year }} {{ $p.name }}</span>
-  <span class="mono">Built with Hugo · hosted on GitHub Pages</span>
+  <span class="mono">Built with Hugo · 3D robot by <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> (CC0)</span>
 </footer>
 
 {{ $js := resources.Get "js/main.js" | minify | fingerprint }}

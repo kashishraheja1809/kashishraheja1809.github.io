@@ -213,6 +213,52 @@
   }
 
   /* ---------------------------------------------------------------
+     Hello robot: 3D model loads when near; waves on hover, tap and
+     once when first seen. Falls back to an emoji hand if 3D fails.
+     --------------------------------------------------------------- */
+  var hello = $(".hello");
+  if (hello) {
+    var stage = $(".hello__stage", hello), robot = null, waveTimer, seen = false;
+    var wave = function () {
+      clearTimeout(waveTimer);
+      hello.classList.remove("is-waving");
+      void hello.offsetWidth; // restart the CSS animations
+      hello.classList.add("is-waving");
+      if (robot) robot.wave();
+      waveTimer = setTimeout(function () { hello.classList.remove("is-waving"); }, 2800);
+    };
+    var load = function () {
+      hello.classList.add("is-loading");
+      import(hello.dataset.robot)
+        .then(function (m) { return m.mount(stage, { reduceMotion: reduceMotion }); })
+        .then(function (r) {
+          robot = r;
+          hello.classList.add("has-robot");
+          if (seen) setTimeout(wave, 300);
+        })
+        .catch(function () { hello.classList.add("no-robot"); })
+        .then(function () { hello.classList.remove("is-loading"); });
+    };
+    if (finePointer) stage.addEventListener("pointerenter", wave);
+    stage.addEventListener("click", wave);
+    if ("IntersectionObserver" in window) {
+      var near = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { near.disconnect(); load(); }
+      }, { rootMargin: "800px 0px" });
+      near.observe(stage);
+      var first = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return;
+        first.disconnect();
+        seen = true;
+        if (robot || hello.classList.contains("no-robot")) setTimeout(wave, 400);
+      }, { threshold: 0.6 });
+      first.observe(stage);
+    } else {
+      load();
+    }
+  }
+
+  /* ---------------------------------------------------------------
      Typewriter for roles
      --------------------------------------------------------------- */
   var typer = $(".typer");

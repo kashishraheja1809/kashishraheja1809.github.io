@@ -769,6 +769,84 @@ main { position: relative; overflow-x: clip; }
 }
 .social:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-3px); }
 
+/* Contact layout + waving hello portrait */
+.contact__grid {
+  display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(32px, 6vw, 72px);
+  align-items: center;
+}
+
+.hello { margin: 0; justify-self: center; width: min(100%, 340px); text-align: center; }
+.hello__stage {
+  position: relative; display: block; width: 100%;
+  aspect-ratio: 1 / 1.3;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.hello__ring {
+  position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--cyan) 35%, transparent), transparent 60%),
+    radial-gradient(circle at 75% 80%, color-mix(in srgb, var(--violet) 45%, transparent), transparent 65%),
+    var(--bg-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--violet) 70%, transparent);
+}
+.hello__ring::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--cyan) 45%, transparent);
+  animation: spin 30s linear infinite;
+}
+.hello__robot {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 0.8s ease;
+}
+.hello.has-robot .hello__robot { opacity: 1; }
+.hello__loader {
+  position: absolute; left: 50%; bottom: 38%; width: 34px; height: 34px; margin-left: -17px; z-index: 1;
+  border-radius: 50%; border: 2px solid var(--border-strong); border-top-color: var(--cyan);
+  opacity: 0; transition: opacity 0.3s ease;
+  animation: spin 0.9s linear infinite;
+}
+.hello.is-loading .hello__loader { opacity: 1; }
+/* Emoji hand is only a fallback when 3D can't load */
+.hello__hand {
+  position: absolute; z-index: 2; left: 50%; bottom: 22%;
+  font-size: clamp(80px, 10vw, 120px); line-height: 1; margin-left: -0.5em;
+  transform-origin: 70% 80%;
+  display: none;
+}
+.hello.no-robot .hello__hand { display: block; }
+.hello__bubble {
+  position: absolute; z-index: 3; left: -26%; top: 0;
+  padding: 10px 16px; border-radius: 18px 18px 18px 4px;
+  font-family: var(--font-display); font-weight: 600; font-size: 15px; white-space: nowrap;
+  color: var(--bg); background: var(--grad); background-size: 200% auto;
+  box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--cyan) 60%, transparent);
+  transform-origin: 20% 100%;
+  opacity: 0; scale: 0.6; translate: 0 10px;
+  transition: opacity 0.3s ease, scale 0.5s var(--ease-spring), translate 0.5s var(--ease-spring);
+  animation: shimmer 6s linear infinite;
+}
+.hello.no-robot.is-waving .hello__hand { animation: wave 1.6s ease-in-out; }
+.hello.is-waving .hello__bubble,
+.hello__stage:focus-visible .hello__bubble { opacity: 1; scale: 1; translate: 0 0; transition-delay: 0.15s; }
+@keyframes wave {
+  0%, 100% { rotate: 0deg; }
+  12% { rotate: 18deg; }
+  24% { rotate: -10deg; }
+  36% { rotate: 18deg; }
+  48% { rotate: -6deg; }
+  60% { rotate: 14deg; }
+  75% { rotate: 0deg; }
+}
+.hello__hint { margin-top: 18px; font-size: 12px; color: var(--faint); letter-spacing: 0.06em; }
+.hello__hint-tap { display: none; }
+@media (hover: none) {
+  .hello__hint-hover { display: none; }
+  .hello__hint-tap { display: inline; }
+}
+
 .footer {
   max-width: var(--max); margin: 60px auto 0;
   padding: 28px var(--gutter) 40px;
@@ -796,6 +874,7 @@ main { position: relative; overflow-x: clip; }
   .bento { grid-template-columns: 1fr 1fr; }
   .project--tall { grid-row: span 1; }
   .skill-row { grid-template-columns: 1fr; gap: 14px; }
+  .contact__grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
@@ -826,6 +905,8 @@ main { position: relative; overflow-x: clip; }
   .job__card { grid-column: 2; margin-left: 12px; padding: 22px; }
   .awards { flex-direction: column; align-items: flex-start; }
   .contact__email { padding: 16px 22px; }
+  .hello { width: min(78%, 300px); margin-top: 24px; }
+  .hello__bubble { left: -4%; font-size: 14px; }
 }
 
 /* ==========================================================================
@@ -840,4 +921,5 @@ main { position: relative; overflow-x: clip; }
   }
   .js .reveal { opacity: 1; transform: none; filter: none; }
   .cursor-glow { display: none; }
+  .hello.is-waving .hello__hand { animation: none; }
 }
