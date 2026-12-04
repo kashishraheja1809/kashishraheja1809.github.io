@@ -54,9 +54,9 @@ export async function mount(stage, { reduceMotion = false } = {}) {
   idle.play();
   let current = idle;
 
-  const emote = (name) => {
+  const emote = (name, { ifIdle = false } = {}) => {
     const c = clip(name);
-    if (!c) return;
+    if (!c || (ifIdle && current !== idle)) return;
     const a = mixer.clipAction(c);
     a.reset();
     a.setLoop(THREE.LoopOnce, 1);
@@ -75,11 +75,13 @@ export async function mount(stage, { reduceMotion = false } = {}) {
   let head = null;
   model.traverse((o) => { if (!head && o.isBone && /^Head/.test(o.name)) head = o; });
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  const parentQ = new THREE.Quaternion(), tmpQ = new THREE.Quaternion();
+  const yawAxis = new THREE.Vector3(), pitchAxis = new THREE.Vector3();
   window.addEventListener("pointermove", (e) => {
     const r = stage.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height * 0.3;
-    look.ty = THREE.MathUtils.clamp((e.clientX - cx) / window.innerWidth, -0.5, 0.5) * 1.1;
-    look.tx = THREE.MathUtils.clamp((e.clientY - cy) / window.innerHeight, -0.5, 0.5) * 0.6;
+    look.ty = THREE.MathUtils.clamp((e.clientX - cx) / window.innerWidth, -0.5, 0.5) * 1.4;
+    look.tx = THREE.MathUtils.clamp((e.clientY - cy) / window.innerHeight, -0.5, 0.5) * 0.5;
   }, { passive: true });
 
   const resize = () => {
@@ -102,8 +104,15 @@ export async function mount(stage, { reduceMotion = false } = {}) {
     if (head) {
       look.x += (look.tx - look.x) * 0.08;
       look.y += (look.ty - look.y) * 0.08;
-      head.rotation.y += look.y;
-      head.rotation.x += look.x;
+      // Turn the head around world axes (yaw, then pitch). The bone's own
+      // axes are tilted, so rotating them directly makes the head roll.
+      head.parent.updateWorldMatrix(true, false);
+      head.parent.getWorldQuaternion(parentQ).invert();
+      yawAxis.set(0, 1, 0).applyQuaternion(parentQ);
+      pitchAxis.set(1, 0, 0).applyQuaternion(parentQ);
+      head.quaternion
+        .premultiply(tmpQ.setFromAxisAngle(yawAxis, look.y))
+        .premultiply(tmpQ.setFromAxisAngle(pitchAxis, look.x));
     }
     model.rotation.y += (BASE_TURN + look.y * 0.35 - model.rotation.y) * 0.05;
     renderer.render(scene, camera);
@@ -112,7 +121,7 @@ export async function mount(stage, { reduceMotion = false } = {}) {
   if (reduceMotion) {
     mixer.update(0);
     renderer.render(scene, camera);
-    return { wave() {} };
+    return { wave() {}, thumbsUp() {} };
   }
 
   renderer.setAnimationLoop(() => {
@@ -122,6 +131,6 @@ export async function mount(stage, { reduceMotion = false } = {}) {
 
   return {
     wave: () => emote("Wave"),
-    thumbsUp: () => emote("ThumbsUp"),
+    thumbsUp: (opts) => emote("ThumbsUp", opts),
   };
 }

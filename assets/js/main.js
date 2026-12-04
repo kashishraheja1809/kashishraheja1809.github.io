@@ -240,6 +240,12 @@
         .then(function () { hello.classList.remove("is-loading"); });
     };
     if (finePointer) stage.addEventListener("pointerenter", wave);
+    // Thumbs-up when someone reaches for the email or a contact link.
+    $$(".contact__email, .contact__links a").forEach(function (a) {
+      var cheer = function () { if (robot) robot.thumbsUp({ ifIdle: true }); };
+      if (finePointer) a.addEventListener("pointerenter", cheer);
+      a.addEventListener("focus", cheer);
+    });
     // The stage links to LinkedIn; give a thumbs-up on the way out.
     stage.addEventListener("click", function () { if (robot && robot.thumbsUp) robot.thumbsUp(); });
     if ("IntersectionObserver" in window) {
