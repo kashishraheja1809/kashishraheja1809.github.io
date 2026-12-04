@@ -819,6 +819,7 @@ main { position: relative; overflow-x: clip; }
 .hello.no-robot .hello__hand { display: block; }
 .hello__bubble {
   position: absolute; z-index: 3; left: -26%; top: 0;
+  display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 18px 18px 18px 4px;
   font-family: var(--font-display); font-weight: 600; font-size: 15px; white-space: nowrap;
   color: var(--bg); background: var(--grad); background-size: 200% auto;

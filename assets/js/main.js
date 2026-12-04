@@ -240,7 +240,8 @@
         .then(function () { hello.classList.remove("is-loading"); });
     };
     if (finePointer) stage.addEventListener("pointerenter", wave);
-    stage.addEventListener("click", wave);
+    // The stage links to LinkedIn; give a thumbs-up on the way out.
+    stage.addEventListener("click", function () { if (robot && robot.thumbsUp) robot.thumbsUp(); });
     if ("IntersectionObserver" in window) {
       var near = new IntersectionObserver(function (en) {
         if (en[0].isIntersecting) { near.disconnect(); load(); }

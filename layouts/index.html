@@ -260,14 +260,14 @@
 
       {{- $robot := resources.Get "js/robot.js" | minify | fingerprint }}
       <figure class="hello reveal" data-robot="{{ $robot.RelPermalink }}">
-        <button class="hello__stage" type="button" aria-label="Wave hello">
+        <a class="hello__stage" href="{{ $p.contact.linkedin }}" target="_blank" rel="noopener" aria-label="Let's connect on LinkedIn">
           <span class="hello__ring" aria-hidden="true"></span>
           <canvas class="hello__robot" aria-hidden="true"></canvas>
           <span class="hello__loader" aria-hidden="true"></span>
           <span class="hello__hand" aria-hidden="true">👋</span>
-          <span class="hello__bubble" aria-hidden="true">Hey there! Thanks for stopping by.</span>
-        </button>
-        <figcaption class="hello__hint mono"><span class="hello__hint-hover">Hover to say hi</span><span class="hello__hint-tap">Tap to say hi</span></figcaption>
+          <span class="hello__bubble" aria-hidden="true">Hey there! Let's connect! {{ partial "icon.html" "linkedin" }}</span>
+        </a>
+        <figcaption class="hello__hint mono"><span class="hello__hint-hover">Click to connect on LinkedIn</span><span class="hello__hint-tap">Tap to connect on LinkedIn</span></figcaption>
       </figure>
     </div>
   </section>
