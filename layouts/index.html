@@ -1,0 +1,264 @@
+{{- $p := site.Data.profile -}}
+<!doctype html>
+<html lang="en">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<canvas id="mesh" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="nav">
+  <a class="nav__logo" href="#top" aria-label="Back to top">
+    <span class="nav__mark">KR</span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#experience">Journey</a>
+    <a href="#projects">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+    <span class="nav__pill" aria-hidden="true"></span>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Toggle light and dark theme">
+    <span class="theme-toggle__sun">{{ partial "icon.html" "sun" }}</span>
+    <span class="theme-toggle__moon">{{ partial "icon.html" "moon" }}</span>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero__text">
+      <p class="eyebrow reveal">
+        <span class="status-dot"></span> {{ $p.role }} @ Finmo · {{ $p.location }}
+      </p>
+      <h1 class="hero__title">
+        <span class="line"><span class="word">Hi, I'm</span></span>
+        <span class="line"><span class="word gradient-text" data-scramble>{{ $p.first_name }}.</span></span>
+      </h1>
+      <p class="hero__roles reveal">
+        <span class="mono">&gt;</span>
+        <span class="typer" data-words='{{ $p.roles | jsonify }}'>{{ index $p.roles 0 }}</span><span class="caret"></span>
+      </p>
+      <p class="hero__tagline reveal">{{ $p.tagline }}</p>
+      <div class="hero__cta reveal">
+        <a class="btn btn--primary magnetic" href="#projects"><span>See my work</span></a>
+        <a class="btn btn--ghost magnetic" href="{{ $p.contact.resume | relURL }}" target="_blank" rel="noopener">
+          {{ partial "icon.html" "download" }}<span>Résumé</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero__visual reveal" aria-hidden="true">
+      <div class="orbit orbit--1"><span class="sat">Go</span></div>
+      <div class="orbit orbit--2"><span class="sat">TS</span></div>
+      <div class="orbit orbit--3"><span class="sat">AI</span></div>
+      <div class="terminal">
+        <div class="terminal__glow"></div>
+        <div class="terminal__bar">
+          <span class="terminal__dots"><i></i><i></i><i></i></span>
+          <span class="terminal__title mono">kashish@platform: ~</span>
+        </div>
+        <pre class="terminal__body mono"><code><span class="t-line"><span class="t-prompt">$</span> whoami</span>
+<span class="t-line"><span class="t-punc">{</span></span>
+<span class="t-line">  <span class="t-key">"name"</span><span class="t-punc">:</span> <span class="t-str">"{{ $p.name }}"</span><span class="t-punc">,</span></span>
+<span class="t-line">  <span class="t-key">"role"</span><span class="t-punc">:</span> <span class="t-str">"{{ $p.role }}"</span><span class="t-punc">,</span></span>
+<span class="t-line">  <span class="t-key">"team"</span><span class="t-punc">:</span> <span class="t-num">15</span><span class="t-punc">,</span></span>
+<span class="t-line">  <span class="t-key">"focus"</span><span class="t-punc">: [</span><span class="t-str">"distributed"</span><span class="t-punc">,</span> <span class="t-str">"fintech"</span><span class="t-punc">,</span> <span class="t-str">"ai"</span><span class="t-punc">],</span></span>
+<span class="t-line">  <span class="t-key">"status"</span><span class="t-punc">:</span> <span class="t-ok">"shipping"</span></span>
+<span class="t-line"><span class="t-punc">}</span></span>
+<span class="t-line"><span class="t-prompt">$</span> uptime</span>
+<span class="t-line"><span class="t-dim">~10 years · still shipping</span></span>
+<span class="t-line"><span class="t-prompt">$</span> <span class="t-cursor"></span></span></code></pre>
+      </div>
+      <div class="float-chip float-chip--1"><span class="dot dot--lime"></span><span class="mono">50k TPS</span></div>
+      <div class="float-chip float-chip--2"><span class="dot dot--cyan"></span><span class="mono">100M msgs/day</span></div>
+      <div class="float-chip float-chip--3"><span class="dot dot--violet"></span><span class="mono">MCP ✓ online</span></div>
+    </div>
+
+    <a class="scroll-hint" href="#about" aria-label="Scroll to About">
+      <span></span>
+    </a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {{- range seq 2 }}
+      {{- range $p.roles }}<span>{{ . }}</span><span class="marquee__star">✦</span>{{ end }}
+      <span>Fintech</span><span class="marquee__star">✦</span>
+      <span>Communications</span><span class="marquee__star">✦</span>
+      <span>Reliability</span><span class="marquee__star">✦</span>
+      {{- end }}
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="section__head reveal">
+      <span class="section__index">01</span>
+      <h2>About</h2>
+    </div>
+
+    <div class="about">
+      <div class="about__text">
+        {{ range $p.about }}<p class="reveal">{{ . | safeHTML }}</p>{{ end }}
+      </div>
+      <div class="stats">
+        {{ range $p.stats }}
+        <div class="stat card reveal">
+          <div class="stat__value"><span class="counter" data-to="{{ .value }}">0</span><span class="stat__suffix">{{ .suffix }}</span></div>
+          <div class="stat__label">{{ .label }}</div>
+        </div>
+        {{ end }}
+      </div>
+    </div>
+
+    <div class="pillars">
+      {{ range $i, $pl := $p.pillars }}
+      <article class="pillar card spotlight reveal" style="--d: {{ mul $i 80 }}ms">
+        <div class="pillar__icon">{{ partial "icon.html" $pl.icon }}</div>
+        <h3>{{ $pl.title }}</h3>
+        <p>{{ $pl.text }}</p>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="section" id="experience">
+    <div class="section__head reveal">
+      <span class="section__index">02</span>
+      <h2>The journey</h2>
+      <p class="section__sub">From support intern to leading platform teams — ten years of building things that can't go down.</p>
+    </div>
+
+    <div class="timeline">
+    <span class="timeline__rail" aria-hidden="true"><span class="timeline__fill"></span></span>
+    <ol class="timeline__list">
+      {{ range $p.experience }}
+      <li class="job reveal{{ if .current }} job--current{{ end }}">
+        <span class="job__node" aria-hidden="true"></span>
+        <div class="job__meta">
+          <span class="job__period mono">{{ .period }}</span>
+          {{ if .current }}<span class="badge">Now</span>{{ end }}
+        </div>
+        <article class="job__card card spotlight">
+          <header>
+            <h3>{{ .title }}</h3>
+            <p class="job__company">{{ .company }} <span>· {{ .location }}</span></p>
+          </header>
+          <p class="job__summary">{{ .summary }}</p>
+          <details class="job__details"{{ if .current }} open{{ end }}>
+            <summary><span class="job__toggle-open">Show highlights</span><span class="job__toggle-close">Hide highlights</span></summary>
+            <ul>
+              {{ range .highlights }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          </details>
+          <div class="tags">{{ range .stack }}<span class="tag">{{ . }}</span>{{ end }}</div>
+        </article>
+      </li>
+      {{ end }}
+      <li class="job job--edu reveal">
+        <span class="job__node" aria-hidden="true"></span>
+        <div class="job__meta"><span class="job__period mono">{{ $p.education.period }}</span></div>
+        <article class="job__card card">
+          <div class="edu">
+            <div class="edu__icon">{{ partial "icon.html" "cap" }}</div>
+            <div>
+              <h3>{{ $p.education.degree }}</h3>
+              <p class="job__company">{{ $p.education.school }}</p>
+            </div>
+          </div>
+        </article>
+      </li>
+    </ol>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section" id="projects">
+    <div class="section__head reveal">
+      <span class="section__index">03</span>
+      <h2>Selected work</h2>
+      <p class="section__sub">Platforms, engines and AI systems I've led or built.</p>
+    </div>
+
+    <div class="bento">
+      {{ range $i, $pr := $p.projects }}
+      <article class="project card spotlight tilt reveal project--{{ $pr.size }} accent--{{ $pr.accent }}" style="--d: {{ mul (mod $i 3) 90 }}ms">
+        <div class="project__glow" aria-hidden="true"></div>
+        <div class="project__top">
+          <span class="project__org mono">{{ $pr.org }}</span>
+          <span class="project__metric">{{ $pr.metric }}</span>
+        </div>
+        <h3>{{ $pr.name }}</h3>
+        <p>{{ $pr.description }}</p>
+        <div class="tags">{{ range $pr.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+      </article>
+      {{ end }}
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section" id="skills">
+    <div class="section__head reveal">
+      <span class="section__index">04</span>
+      <h2>Toolbox</h2>
+    </div>
+
+    <div class="skills">
+      {{ range $p.skills }}
+      <div class="skill-row reveal">
+        <h3 class="skill-row__title mono">{{ .group }}</h3>
+        <div class="skill-row__items">
+          {{ range .items }}<span class="chip">{{ . }}</span>{{ end }}
+        </div>
+      </div>
+      {{ end }}
+    </div>
+
+    <div class="awards reveal">
+      <div class="awards__icon">{{ partial "icon.html" "award" }}</div>
+      <ul>
+        {{ range $p.awards }}<li>{{ . }}</li>{{ end }}
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="section__head reveal">
+      <span class="section__index">05</span>
+      <h2>Let's talk</h2>
+    </div>
+    <p class="contact__big reveal">
+      Building something that needs to <span class="gradient-text">scale</span>, <span class="gradient-text">move money</span> or <span class="gradient-text">think</span>?
+    </p>
+    <a class="contact__email magnetic reveal" href="mailto:{{ $p.contact.email }}">
+      <span>{{ $p.contact.email }}</span>{{ partial "icon.html" "arrow" }}
+    </a>
+    <div class="contact__links reveal">
+      <a class="social" href="{{ $p.contact.linkedin }}" target="_blank" rel="noopener">{{ partial "icon.html" "linkedin" }}<span>LinkedIn</span></a>
+      <a class="social" href="{{ $p.contact.github }}" target="_blank" rel="noopener">{{ partial "icon.html" "github" }}<span>GitHub</span></a>
+      <a class="social" href="tel:{{ $p.contact.phone_link }}">{{ partial "icon.html" "phone" }}<span>{{ $p.contact.phone }}</span></a>
+      <a class="social" href="{{ $p.contact.resume | relURL }}" target="_blank" rel="noopener">{{ partial "icon.html" "download" }}<span>Résumé</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© {{ now.Year }} {{ $p.name }}</span>
+  <span class="mono">Built with Hugo · hosted on GitHub Pages</span>
+</footer>
+
+{{ $js := resources.Get "js/main.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

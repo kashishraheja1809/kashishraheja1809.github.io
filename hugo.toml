@@ -1,7 +1,13 @@
 baseURL = "https://kashishraheja1809.github.io/"
-languageCode = 'en-us'
-theme = "hugo-coder"
+languageCode = "en-us"
+title = "Kashish Raheja — Tech Lead Manager"
 publishDir = "docs"
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[params]
+  description = "Kashish Raheja — Tech Lead Manager building high-throughput distributed platforms across communications, SaaS and fintech. Platform engineering, distributed systems and applied AI."
+  author = "Kashish Raheja"
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]

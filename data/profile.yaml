@@ -1,0 +1,196 @@
+# All site content lives here. Edit this file to update the website.
+
+name: Kashish Raheja
+first_name: Kashish
+role: Tech Lead Manager
+location: Bengaluru, India
+roles:
+  - Platform Engineering
+  - Distributed Systems
+  - Applied AI
+  - Global Money Movement
+tagline: >-
+  I lead engineering teams that build high-throughput distributed platforms —
+  from messaging at 50k TPS to moving money across borders — and I put AI to
+  work on the hard, boring parts of running them.
+
+about:
+  - >-
+    I'm a Tech Lead Manager with ~10 years of experience building and scaling
+    distributed platforms across communications, SaaS and financial technology.
+  - >-
+    At <strong>Finmo</strong> I lead a 10–15 member engineering team and own
+    architecture, delivery and reliability for global liquidity, FX, payout and
+    Business Account platforms across multiple markets.
+  - >-
+    I combine people management with hands-on architecture — and I'm deeply into
+    applied AI: LLM agents, MCP integrations and AI-assisted development that
+    take toil off engineers' plates.
+
+stats:
+  - value: 10
+    suffix: "+"
+    label: Years building platforms
+  - value: 100
+    suffix: "M"
+    label: Messages / day on a stack I led
+  - value: 50
+    suffix: "k"
+    label: Peak TPS
+  - value: 15
+    suffix: ""
+    label: Engineers led at Finmo
+
+pillars:
+  - icon: lead
+    title: Leadership
+    text: Leading 10–15 engineers — hiring, mentoring, career growth, roadmap and delivery, and end-to-end ownership of the DRI on-call process.
+  - icon: arch
+    title: Architecture
+    text: Event-driven distributed systems on Pulsar and Kafka, high-throughput services, platform and API design, liquidity, FX and payout engines.
+  - icon: ai
+    title: AI & Automation
+    text: LLM agents and MCP integrations, Claude Code workflows, automated test generation, in-product AI assistants, automated operational toil.
+  - icon: shield
+    title: Reliability
+    text: SLO-based alerting, incident management and RCA, observability, production readiness and on-call toil reduction.
+
+experience:
+  - company: Finmo
+    title: Tech Lead Manager
+    period: Jun 2025 — Present
+    location: Bengaluru
+    current: true
+    summary: Leading a 10–15 member team across Business Account and global money-movement platforms.
+    highlights:
+      - Own engineering strategy, roadmap and delivery for the Global Liquidity Engine (GLE), Global FX Engine (GFX), Global Payout Engine (GPE) and Business Account.
+      - Drove FX Positioning & Netting and payout purpose-code enhancements to improve liquidity utilization and expand across currencies and corridors.
+      - Led the Connector Plan ("platter") architecture — new organizations now get default plans automatically by country and industry, replacing manual onboarding.
+      - Designed and launched an LLM-powered Slack assistant (Claude + MCP servers) that automates first-level debugging for support queries and on-call alerts.
+      - Own the DRI on-call process end to end — rotations, alert handling, RCA and AI-driven toil reduction.
+      - Introduced AI-assisted development with Claude Code; building an AI pipeline that auto-generates and runs tests for every change.
+    stack: [TypeScript, Node.js, Python, MySQL, Redis, Apache Pulsar, ClickHouse, Kubernetes, Prometheus]
+
+  - company: Exotel
+    title: Member of Technical Staff 3
+    period: Jul 2021 — Jun 2025
+    location: Bengaluru
+    summary: Led the Omni Channel Messaging Stack from concept to ~100M messages a day.
+    highlights:
+      - Led end-to-end development of the Omni Channel Messaging Stack — ~100M messages per day at up to ~50k TPS.
+      - Led and mentored a team of 7–8 engineers, owning delivery and technical direction.
+      - Ran the AWS cost optimization project, cutting infrastructure spend while sustaining scale and reliability.
+      - Built near real-time SMS analytics infrastructure powering the Exotel dashboard.
+      - Integrated the new Legs platform with the existing calls platform for a seamless transition.
+    stack: [Golang, Kafka, Elasticsearch, MySQL, Redis, Kubernetes, AWS]
+
+  - company: Yellow.ai
+    title: Software Development Engineer II
+    period: Jan 2020 — Jul 2021
+    location: Bengaluru
+    summary: Built the foundations for voice-based bot interactions.
+    highlights:
+      - Established the foundational infrastructure for voice-based bot interactions.
+      - Built an HTTP load balancer to distribute calls across telephony servers.
+      - Led the Numbers Lifecycle Management project for the Voice product.
+    stack: [Golang, Node.js, MongoDB, Azure]
+
+  - company: Exotel
+    title: Software Development Engineer
+    period: Dec 2016 — Jan 2020
+    location: Bengaluru
+    summary: From support intern to engineer — telephony, recordings and automation.
+    highlights:
+      - Led the telephony layer migration from Asterisk to FreeSWITCH.
+      - Built Golang microservices to validate call recordings and dual-channel recording modules.
+      - Cut KYC approval time from 4 hours to zero through automation.
+      - Integrated Freshdesk APIs and built a Slack bot that let support teams self-serve.
+    stack: [Golang, PHP, FreeSWITCH, MySQL]
+
+projects:
+  - name: AI On-call & Support Assistant
+    org: Finmo
+    size: wide
+    accent: violet
+    metric: Claude + MCP
+    description: An LLM-powered Slack assistant that automates first-level debugging and resolution for support queries and on-call alerts — grounded in log pipelines, codebase context and past-incident knowledge.
+    tags: [Claude, MCP, LLM Agents, Slack]
+  - name: Global Money Movement Engines
+    org: Finmo
+    size: tall
+    accent: cyan
+    metric: GLE · GFX · GPE
+    description: Hands-on architecture across the Global Liquidity, FX and Payout engines. Drove FX Positioning & Netting and payout purpose-codes to expand across currencies and corridors.
+    tags: [Fintech, FX, Pulsar, TypeScript]
+  - name: Omni Channel Messaging Stack
+    org: Exotel
+    size: tall
+    accent: lime
+    metric: 100M msgs/day
+    description: Led from concept to deployment — a multi-channel messaging platform handling ~100M messages a day at up to ~50k TPS.
+    tags: [Golang, Kafka, Elasticsearch, Kubernetes]
+  - name: Connector Plan Architecture
+    org: Finmo
+    size: normal
+    accent: orange
+    metric: Zero-touch onboarding
+    description: The "platter" architecture for connectors, payment methods, pricing and capabilities — new organizations get default plans by country and industry automatically.
+    tags: [Platform, API Design]
+  - name: AI Test Generation Pipeline
+    org: Finmo
+    size: normal
+    accent: violet
+    metric: In progress
+    description: An AI-driven pipeline that auto-generates test cases for every code change and runs them before production release.
+    tags: [AI, CI/CD, Quality]
+  - name: SMS Analytics Platform
+    org: Exotel
+    size: normal
+    accent: cyan
+    metric: Near real-time
+    description: Analytics infrastructure that surfaces live SMS statistics on the Exotel dashboard.
+    tags: [Golang, Elasticsearch, Data]
+  - name: AWS Cost Optimization
+    org: Exotel
+    size: normal
+    accent: lime
+    metric: Lower spend, same scale
+    description: Reduced infrastructure spend while sustaining scale and reliability for high-volume platforms.
+    tags: [AWS, FinOps]
+  - name: Call Legs Platform
+    org: Exotel
+    size: wide
+    accent: orange
+    metric: Telephony
+    description: Integrated and deployed the new Legs platform with the existing calls platform — state machines, SIP/VoIP and gRPC at scale, with a seamless cutover.
+    tags: [Golang, SIP, gRPC, State Machines]
+
+skills:
+  - group: Languages
+    items: [TypeScript, Node.js, Python, Golang, PHP, Shell]
+  - group: Data & Messaging
+    items: [MySQL, Redis, ClickHouse, Apache Pulsar, Kafka, Elasticsearch, Aerospike, MongoDB, Metabase, Beanstalk]
+  - group: Infrastructure
+    items: [Kubernetes, Docker, Jenkins, Ansible, CI/CD, AWS, Azure, GCP]
+  - group: Observability
+    items: [Prometheus, Alertmanager, Grafana, Kibana, Logstash, Nagios]
+  - group: AI & Automation
+    items: [Claude APIs, Claude Code, MCP, LLM Agents, Vertex AI, Prompt Engineering]
+
+education:
+  degree: B.Tech, Computer Science
+  school: The LNM Institute of Information Technology, Jaipur
+  period: 2013 — 2017
+
+awards:
+  - Employee of the Year (Ninja Award), Exotel
+  - Super Star Award, Exotel
+  - Multiple-time Medallion of Honor recipient
+
+contact:
+  email: mail.kashishraheja@gmail.com
+  phone: "+91 94137 45250"
+  phone_link: "+919413745250"
+  linkedin: https://www.linkedin.com/in/kashish-raheja-659ab094
+  github: https://github.com/kashishraheja1809
+  resume: /Kashish_Raheja_Resume.pdf
