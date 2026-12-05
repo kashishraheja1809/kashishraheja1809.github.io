@@ -340,6 +340,14 @@ main { position: relative; overflow-x: clip; }
 .hero__title .line:nth-child(2) .word { animation-delay: 0.12s; }
 @keyframes rise { from { transform: translateY(110%) rotate(4deg); } }
 
+/* Particle name: the canvas draws the word, the real text stays for layout and screen readers */
+.name-particles { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+.hero__text { position: relative; z-index: 2; }
+.has-particles [data-particles] {
+  background: none; -webkit-text-fill-color: transparent; color: transparent;
+  cursor: pointer;
+}
+
 .hero__roles {
   margin-top: 26px;
   font-family: var(--font-mono); font-size: clamp(16px, 2vw, 20px);

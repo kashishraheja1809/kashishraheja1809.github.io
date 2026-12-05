@@ -176,28 +176,145 @@
   }
 
   /* ---------------------------------------------------------------
-     Name scramble
+     Particle name: the hero name assembles from particles, scatters
+     around the cursor and bursts apart on click/tap.
      --------------------------------------------------------------- */
-  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>/{}#$%&";
-  function scramble(el) {
-    var final = el.dataset.final || (el.dataset.final = el.textContent);
-    if (reduceMotion) { el.textContent = final; return; }
-    var frame = 0, total = 28;
-    clearInterval(el._t);
-    el._t = setInterval(function () {
-      var out = "";
-      for (var i = 0; i < final.length; i++) {
-        var settle = (i / final.length) * total * 0.75 + total * 0.25;
-        out += frame >= settle || final[i] === "." ? final[i] : CHARS[(Math.random() * CHARS.length) | 0];
+  var nameEl = $("[data-particles]");
+  var heroEl = $(".hero");
+  if (nameEl && heroEl && !reduceMotion && document.fonts && window.requestAnimationFrame) {
+    (function () {
+      var cv = document.createElement("canvas");
+      cv.className = "name-particles";
+      cv.setAttribute("aria-hidden", "true");
+      heroEl.appendChild(cv);
+      var c = cv.getContext("2d");
+      var DPRp = Math.min(window.devicePixelRatio || 1, 2);
+      var parts = [], W = 0, H = 0, colors = [], asleep = false, ptr = { x: -1e4, y: -1e4 };
+      var R = 90, R2 = R * R;
+
+      function readColors() {
+        var cs = getComputedStyle(root);
+        colors = ["--violet", "--cyan", "--lime"].map(function (v) {
+          var x = document.createElement("i");
+          x.style.color = cs.getPropertyValue(v).trim();
+          document.body.appendChild(x);
+          var m = getComputedStyle(x).color.match(/\d+/g).map(Number);
+          x.remove();
+          return m;
+        });
       }
-      el.textContent = out;
-      if (++frame > total) { el.textContent = final; clearInterval(el._t); }
-    }, 38);
+      function mix(t) { // violet -> cyan -> lime across the word
+        var a = t < 0.5 ? colors[0] : colors[1], b = t < 0.5 ? colors[1] : colors[2];
+        var k = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+        return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * k) + "," + Math.round(a[1] + (b[1] - a[1]) * k) + "," + Math.round(a[2] + (b[2] - a[2]) * k) + ")";
+      }
+
+      // Rasterise the word where it sits in the layout and sample its pixels.
+      function build(intro) {
+        // Offsets ignore the title's rise-in transform, so this is the word's final spot.
+        var nx = 0, ny = 0, el = nameEl;
+        while (el && el !== heroEl) { nx += el.offsetLeft; ny += el.offsetTop; el = el.offsetParent; }
+        var nr = { left: nx, top: ny, width: nameEl.offsetWidth, height: nameEl.offsetHeight };
+        W = heroEl.offsetWidth; H = heroEl.offsetHeight;
+        cv.width = W * DPRp; cv.height = H * DPRp;
+        cv.style.width = W + "px"; cv.style.height = H + "px";
+        var cs = getComputedStyle(nameEl), size = parseFloat(cs.fontSize);
+        var off = document.createElement("canvas"), o = off.getContext("2d");
+        off.width = Math.ceil(nr.width) + 40; off.height = Math.ceil(size * 1.3);
+        o.font = cs.fontWeight + " " + size + "px " + cs.fontFamily;
+        if ("letterSpacing" in o) o.letterSpacing = cs.letterSpacing;
+        o.textBaseline = "middle";
+        var text = nameEl.textContent.trim();
+        var tw = o.measureText(text).width || 1;
+        o.save(); o.scale(nr.width / tw, 1);
+        o.fillText(text, 0, off.height / 2);
+        o.restore();
+        var data = o.getImageData(0, 0, off.width, off.height).data;
+        var step = Math.max(2, Math.round(size / 42));
+        var ox = nr.left, oy = nr.top + (nr.height - off.height) / 2;
+        var targets = [];
+        for (var y = 0; y < off.height; y += step) {
+          for (var x = 0; x < off.width; x += step) {
+            if (data[(y * off.width + x) * 4 + 3] > 140) targets.push([ox + x, oy + y, x / nr.width]);
+          }
+        }
+        var old = parts;
+        parts = targets.map(function (t, i) {
+          var p = old[i] || {};
+          p.tx = t[0]; p.ty = t[1]; p.col = mix(Math.min(1, Math.max(0, t[2])));
+          p.s = step * 0.62 + Math.random() * step * 0.35;
+          if (intro || p.x === undefined) {
+            // Start scattered across the hero, arrive in a left-to-right sweep.
+            var a = Math.random() * Math.PI * 2, d = 200 + Math.random() * Math.max(W, H) * 0.6;
+            p.x = t[0] + Math.cos(a) * d; p.y = t[1] + Math.sin(a) * d;
+            p.vx = 0; p.vy = 0;
+            p.delay = 20 + t[2] * 40 + Math.random() * 25;
+          }
+          return p;
+        });
+        wake();
+      }
+
+      function burst(cx, cy) {
+        parts.forEach(function (p) {
+          var dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, f = 6 + Math.random() * 10;
+          p.vx = (dx / d) * f + (Math.random() - 0.5) * 4; p.vy = (dy / d) * f + (Math.random() - 0.5) * 4;
+          p.drift = 22 + Math.random() * 28; // frames to float freely before returning
+        });
+        wake();
+      }
+
+      var raf = 0;
+      function wake() { asleep = false; if (!raf) raf = requestAnimationFrame(tick); }
+      function tick() {
+        raf = 0;
+        c.setTransform(DPRp, 0, 0, DPRp, 0, 0);
+        c.clearRect(0, 0, W, H);
+        var energy = 0, i, p, dx, dy, d2, f;
+        for (i = 0; i < parts.length; i++) {
+          p = parts[i];
+          if (p.delay > 0) { p.delay--; energy += 1; }
+          else if (p.drift > 0) {
+            p.drift--; p.vx *= 0.96; p.vy *= 0.96; p.x += p.vx; p.y += p.vy; energy += 1;
+          } else {
+            p.vx += (p.tx - p.x) * 0.075; p.vy += (p.ty - p.y) * 0.075;
+            dx = p.x - ptr.x; dy = p.y - ptr.y; d2 = dx * dx + dy * dy;
+            if (d2 < R2) { f = (1 - d2 / R2) * 3.2 / (Math.sqrt(d2) || 1); p.vx += dx * f; p.vy += dy * f; }
+            p.vx *= 0.8; p.vy *= 0.8;
+            p.x += p.vx; p.y += p.vy;
+            energy += Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.tx - p.x) * 0.05;
+          }
+          c.fillStyle = p.col;
+          c.fillRect(p.x, p.y, p.s, p.s);
+        }
+        // Sleep once settled so an idle page costs nothing.
+        if (energy / (parts.length || 1) > 0.02) raf = requestAnimationFrame(tick);
+        else asleep = true;
+      }
+
+      heroEl.addEventListener("pointermove", function (e) {
+        var r = heroEl.getBoundingClientRect();
+        ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+        if (asleep) wake();
+      }, { passive: true });
+      heroEl.addEventListener("pointerleave", function () { ptr.x = ptr.y = -1e4; wake(); });
+      nameEl.addEventListener("click", function (e) {
+        var r = heroEl.getBoundingClientRect();
+        burst(e.clientX - r.left, e.clientY - r.top);
+      });
+
+      var rz;
+      window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { build(false); }, 150); });
+      new MutationObserver(function () { readColors(); build(false); })
+        .observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+      document.fonts.load("700 100px 'Space Grotesk'").then(function () {
+        readColors();
+        root.classList.add("has-particles");
+        build(true);
+      });
+    })();
   }
-  $$("[data-scramble]").forEach(function (el) {
-    setTimeout(function () { scramble(el); }, 500);
-    el.addEventListener("mouseenter", function () { scramble(el); });
-  });
 
   /* ---------------------------------------------------------------
      Terminal: print the whoami output line by line
