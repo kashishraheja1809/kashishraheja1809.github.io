@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+  Source for static/og-image.png (the link-preview card shown on LinkedIn,
+  Slack, WhatsApp, X…). Regenerate after editing:
+
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+    --virtual-time-budget=5000 --screenshot=static/og-image.png tools/og-card.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background: #07070c; color: #edecf6;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .glow--v { width: 560px; height: 560px; left: -160px; top: -220px; background: rgba(167, 139, 250, 0.32); }
+  .glow--c { width: 520px; height: 520px; right: -140px; bottom: -260px; background: rgba(34, 211, 238, 0.24); }
+  svg.mesh { position: absolute; inset: 0; }
+  .grad {
+    background: linear-gradient(110deg, #a78bfa 0%, #22d3ee 50%, #a3e635 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .card { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 16px; }
+  .mark {
+    width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #a78bfa, #22d3ee 55%, #a3e635);
+    color: #0a0a10; font: 700 22px "Space Grotesk";
+  }
+  .status {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+    font-size: 18px; color: #b9b8cc;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #a3e635; box-shadow: 0 0 12px #a3e635; }
+  h1 { margin-top: 54px; font: 700 92px/1 "Space Grotesk"; letter-spacing: -0.03em; }
+  .role { margin-top: 18px; font: 500 34px "Space Grotesk"; color: #edecf6; }
+  .role span { color: #9b9ab0; }
+  .pillars { margin-top: 16px; font-size: 23px; color: #9b9ab0; }
+  .pillars b { color: #5f5e73; font-weight: 400; margin: 0 10px; }
+  .bottom { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; }
+  .stats { display: flex; gap: 14px; }
+  .stat {
+    padding: 14px 20px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.035);
+  }
+  .stat strong { display: block; font: 700 32px "Space Grotesk"; }
+  .stat span { font-size: 15px; color: #9b9ab0; }
+  .url { font: 500 20px "JetBrains Mono"; color: #9b9ab0; }
+  .url i { font-style: normal; color: #22d3ee; }
+  .term {
+    position: absolute; right: 72px; top: 150px; width: 330px;
+    border-radius: 18px; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(14, 14, 24, 0.85);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,0.8);
+    font: 400 17px/1.75 "JetBrains Mono"; overflow: hidden;
+  }
+  .term__bar { display: flex; gap: 8px; padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .term__bar i { width: 12px; height: 12px; border-radius: 50%; background: #3a3950; }
+  .term__bar i:nth-child(1) { background: #fb7185; } .term__bar i:nth-child(2) { background: #fbbf24; } .term__bar i:nth-child(3) { background: #a3e635; }
+  .term__body { padding: 14px 20px 18px; color: #b9b8cc; }
+  .p { color: #a3e635; } .k { color: #a78bfa; } .s { color: #22d3ee; } .m { color: #5f5e73; }
+  .cursor { display: inline-block; width: 10px; height: 19px; background: #22d3ee; vertical-align: -3px; }
+</style>
+</head>
+<body>
+  <div class="glow glow--v"></div>
+  <div class="glow glow--c"></div>
+  <svg class="mesh" width="1200" height="630" viewBox="0 0 1200 630">
+    <g stroke="rgba(34,211,238,0.14)" stroke-width="1">
+      <line x1="700" y1="70" x2="820" y2="120"/><line x1="820" y1="120" x2="980" y2="80"/>
+      <line x1="980" y1="80" x2="1120" y2="140"/><line x1="820" y1="120" x2="760" y2="250"/>
+      <line x1="640" y1="560" x2="780" y2="520"/><line x1="780" y1="520" x2="900" y2="580"/>
+      <line x1="1120" y1="140" x2="1150" y2="300"/><line x1="560" y1="40" x2="700" y2="70"/>
+    </g>
+    <g fill="rgba(167,139,250,0.55)">
+      <circle cx="700" cy="70" r="2.5"/><circle cx="820" cy="120" r="3"/><circle cx="980" cy="80" r="2.5"/>
+      <circle cx="1120" cy="140" r="3"/><circle cx="760" cy="250" r="2"/><circle cx="640" cy="560" r="2.5"/>
+      <circle cx="780" cy="520" r="3"/><circle cx="900" cy="580" r="2"/><circle cx="1150" cy="300" r="2.5"/><circle cx="560" cy="40" r="2"/>
+    </g>
+  </svg>
+
+  <div class="card">
+    <div class="top">
+      <div class="mark">KR</div>
+      <div class="status"><span class="dot"></span>Tech Lead Manager @ Finmo · Bengaluru</div>
+    </div>
+    <h1><span class="grad">Kashish Raheja</span></h1>
+    <p class="role">Building platforms that <span>can't go down.</span></p>
+    <p class="pillars">Distributed systems<b>/</b>Global money movement<b>/</b>Applied AI</p>
+    <div class="bottom">
+      <div class="stats">
+        <div class="stat"><strong>10+ yrs</strong><span>building platforms</span></div>
+        <div class="stat"><strong>100M</strong><span>messages / day</span></div>
+        <div class="stat"><strong>50k</strong><span>peak TPS</span></div>
+      </div>
+      <div class="url"><i>›</i> kashishraheja1809.github.io</div>
+    </div>
+  </div>
+
+  <div class="term">
+    <div class="term__bar"><i></i><i></i><i></i></div>
+    <div class="term__body">
+      <div><span class="p">$</span> whoami</div>
+      <div class="m">{</div>
+      <div>&nbsp;&nbsp;<span class="k">"team"</span>: <span class="s">15</span>,</div>
+      <div>&nbsp;&nbsp;<span class="k">"stack"</span>: <span class="s">"go · ts · py"</span>,</div>
+      <div>&nbsp;&nbsp;<span class="k">"ai"</span>: <span class="s">"claude + mcp"</span></div>
+      <div class="m">}</div>
+      <div><span class="p">$</span> <span class="cursor"></span></div>
+    </div>
+  </div>
+</body>
+</html>
