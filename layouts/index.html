@@ -59,17 +59,18 @@
       </div>
     </div>
 
-    <div class="hero__visual reveal" aria-hidden="true">
-      <div class="orbit orbit--1"><span class="sat">Go</span></div>
-      <div class="orbit orbit--2"><span class="sat">TS</span></div>
-      <div class="orbit orbit--3"><span class="sat">AI</span></div>
-      <div class="terminal">
-        <div class="terminal__glow"></div>
+    <div class="hero__visual reveal">
+      <div class="orbit orbit--1" aria-hidden="true"><span class="sat">Go</span></div>
+      <div class="orbit orbit--2" aria-hidden="true"><span class="sat">TS</span></div>
+      <div class="orbit orbit--3" aria-hidden="true"><span class="sat">AI</span></div>
+      <div class="terminal" role="region" aria-label="Interactive terminal">
+        <div class="terminal__glow" aria-hidden="true"></div>
         <div class="terminal__bar">
-          <span class="terminal__dots"><i></i><i></i><i></i></span>
+          <span class="terminal__dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="terminal__title mono">kashish@platform: ~</span>
         </div>
-        <pre class="terminal__body mono"><code><span class="t-line"><span class="t-prompt">$</span> whoami</span>
+        <div class="terminal__body mono">
+<pre class="terminal__intro" aria-hidden="true"><code><span class="t-line"><span class="t-prompt">$</span> whoami</span>
 <span class="t-line"><span class="t-punc">{</span></span>
 <span class="t-line">  <span class="t-key">"name"</span><span class="t-punc">:</span> <span class="t-str">"{{ $p.name }}"</span><span class="t-punc">,</span></span>
 <span class="t-line">  <span class="t-key">"role"</span><span class="t-punc">:</span> <span class="t-str">"{{ $p.role }}"</span><span class="t-punc">,</span></span>
@@ -77,13 +78,20 @@
 <span class="t-line">  <span class="t-key">"focus"</span><span class="t-punc">: [</span><span class="t-str">"distributed"</span><span class="t-punc">,</span> <span class="t-str">"fintech"</span><span class="t-punc">,</span> <span class="t-str">"ai"</span><span class="t-punc">],</span></span>
 <span class="t-line">  <span class="t-key">"status"</span><span class="t-punc">:</span> <span class="t-ok">"shipping"</span></span>
 <span class="t-line"><span class="t-punc">}</span></span>
-<span class="t-line"><span class="t-prompt">$</span> uptime</span>
-<span class="t-line"><span class="t-dim">~10 years · still shipping</span></span>
-<span class="t-line"><span class="t-prompt">$</span> <span class="t-cursor"></span></span></code></pre>
+<span class="t-line"><span class="t-dim"># it's interactive — type </span><span class="t-ok">help</span><span class="t-dim"> and press Enter</span></span></code></pre>
+          <div class="terminal__out" aria-live="polite"></div>
+          <label class="t-line t-input-line"><span class="t-prompt" aria-hidden="true">$</span><input class="t-input" type="text" aria-label="Type a terminal command, for example help" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></label>
+        </div>
+        <div class="terminal__chips" aria-label="Suggested commands">
+          <button type="button" class="t-chip" data-cmd="help">help</button>
+          <button type="button" class="t-chip" data-cmd="projects">projects</button>
+          <button type="button" class="t-chip" data-cmd="experience">experience</button>
+          <button type="button" class="t-chip" data-cmd="sudo hire kashish">sudo hire kashish</button>
+        </div>
       </div>
-      <div class="float-chip float-chip--1"><span class="dot dot--lime"></span><span class="mono">50k TPS</span></div>
-      <div class="float-chip float-chip--2"><span class="dot dot--cyan"></span><span class="mono">100M msgs/day</span></div>
-      <div class="float-chip float-chip--3"><span class="dot dot--violet"></span><span class="mono">MCP ✓ online</span></div>
+      <div class="float-chip float-chip--1" aria-hidden="true"><span class="dot dot--lime"></span><span class="mono">50k TPS</span></div>
+      <div class="float-chip float-chip--2" aria-hidden="true"><span class="dot dot--cyan"></span><span class="mono">100M msgs/day</span></div>
+      <div class="float-chip float-chip--3" aria-hidden="true"><span class="dot dot--violet"></span><span class="mono">MCP ✓ online</span></div>
     </div>
 
     <a class="scroll-hint" href="#about" aria-label="Scroll to About">
@@ -278,6 +286,7 @@
   <span class="mono">Built with Hugo · 3D robot by <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> (CC0)</span>
 </footer>
 
+<script type="application/json" id="profile-data">{{ $p | jsonify | safeJS }}</script>
 {{ $js := resources.Get "js/main.js" | minify | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </body>

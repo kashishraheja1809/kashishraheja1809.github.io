@@ -423,12 +423,36 @@ main { position: relative; overflow-x: clip; }
 .terminal__dots i:nth-child(3) { background: #28c840; }
 .terminal__title { font-size: 12px; color: var(--faint); }
 .terminal__body {
-  margin: 0; padding: 18px 20px 22px;
+  margin: 0; padding: 16px 20px 14px;
   font-size: clamp(11px, 1.15vw, 14px); line-height: 1.75;
   color: var(--text);
-  white-space: pre; overflow: hidden;
-  transform: translateZ(30px);
+  height: calc(1.75em * 11 + 30px);
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+  cursor: text;
 }
+.terminal__intro, .terminal__out { margin: 0; font: inherit; white-space: pre-wrap; word-break: break-word; }
+.terminal__out .o-line { display: block; min-height: 1.75em; }
+.terminal__out a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+.terminal__out a:hover { color: var(--text); }
+.t-input-line { display: flex; align-items: center; gap: 0.6em; }
+.t-input {
+  flex: 1; min-width: 0; padding: 0; border: 0; outline: 0;
+  background: transparent; color: var(--text); caret-color: var(--cyan);
+  font: inherit; line-height: inherit;
+}
+.terminal.is-active { border-color: color-mix(in srgb, var(--cyan) 45%, transparent); }
+.terminal__chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 14px 12px; border-top: 1px solid var(--border);
+}
+.t-chip {
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+  border: 1px solid var(--border); background: var(--surface);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-spring);
+}
+.t-chip:hover, .t-chip:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--cyan) 50%, transparent); transform: translateY(-2px); }
 .t-prompt { color: var(--lime); }
 .t-key { color: var(--violet); }
 .t-str { color: var(--cyan); }
@@ -436,6 +460,7 @@ main { position: relative; overflow-x: clip; }
 .t-ok { color: var(--lime); }
 .t-punc { color: var(--muted); }
 .t-dim { color: var(--muted); }
+.t-err { color: var(--orange); }
 .t-cursor {
   display: inline-block; width: 0.6em; height: 1.1em; vertical-align: text-bottom;
   background: var(--text); animation: blink 1s steps(1) infinite;
@@ -456,8 +481,8 @@ main { position: relative; overflow-x: clip; }
   animation: bob 6s ease-in-out infinite;
 }
 .float-chip--1 { top: 6%; right: -2%; }
-.float-chip--2 { bottom: 10%; left: -6%; animation-delay: -2s; }
-.float-chip--3 { bottom: -2%; right: 6%; animation-delay: -4s; }
+.float-chip--2 { bottom: -9%; left: 6%; animation-delay: -2s; }
+.float-chip--3 { bottom: -9%; right: 8%; animation-delay: -4s; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
 .dot--lime { background: var(--lime); color: var(--lime); }
@@ -894,7 +919,8 @@ main { position: relative; overflow-x: clip; }
   .hero { padding-top: 110px; min-height: auto; padding-bottom: 100px; }
   .hero__visual { max-width: 340px; justify-self: center; }
   .terminal { width: 100%; }
-  .terminal__body { font-size: 11.5px; padding: 14px 16px 18px; }
+  .terminal__body { font-size: 11.5px; padding: 12px 14px; height: calc(1.75em * 10 + 24px); }
+  .t-input { font-size: 16px; } /* stops iOS zooming in on focus */
   .float-chip { font-size: 11px; padding: 6px 11px; }
   .float-chip--2, .float-chip--3 { display: none; }
   .float-chip--1 { right: 0; top: 2%; }

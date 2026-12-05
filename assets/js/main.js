@@ -330,6 +330,182 @@
   }
 
   /* ---------------------------------------------------------------
+     Interactive terminal: a tiny shell over the profile data
+     --------------------------------------------------------------- */
+  var term = $(".terminal"), tInput = $(".t-input"), tOut = $(".terminal__out"), tBody = $(".terminal__body");
+  var profile = null;
+  try { profile = JSON.parse($("#profile-data").textContent); } catch (e) {}
+  if (term && tInput && tOut && profile) {
+    var hist = [], hIdx = 0;
+    var strip = function (h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+    var sections = { about: "about", journey: "experience", experience: "experience", work: "projects", projects: "projects", skills: "skills", contact: "contact", top: "top", home: "top", "~": "top" };
+
+    // A line is a list of parts: "text", ["class", "text"] or {href, text}.
+    var print = function (parts) {
+      var line = document.createElement("span");
+      line.className = "o-line";
+      // A bare ["t-class", "text"] pair is one styled part, not two.
+      if (!Array.isArray(parts) || (parts.length === 2 && typeof parts[0] === "string" && /^t-/.test(parts[0]) && typeof parts[1] === "string")) parts = [parts];
+      parts.forEach(function (p) {
+        var n;
+        if (typeof p === "string") n = document.createTextNode(p);
+        else if (Array.isArray(p)) { n = document.createElement("span"); n.className = p[0]; n.textContent = p[1]; }
+        else {
+          n = document.createElement("a"); n.href = p.href; n.textContent = p.text;
+          if (!/^(mailto|tel):|^#/.test(p.href)) { n.target = "_blank"; n.rel = "noopener"; }
+        }
+        line.appendChild(n);
+      });
+      tOut.appendChild(line);
+    };
+    var blank = function () { print(""); };
+    var open = function (url) { window.open(url, "_blank", "noopener"); };
+    var go = function (id) {
+      var el = id === "top" ? document.body : document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    };
+    var c = profile.contact;
+
+    var commands = {
+      help: { d: "list commands", run: function () {
+        Object.keys(commands).forEach(function (k) {
+          if (!commands[k].hidden) print([["t-ok", (k + "            ").slice(0, 12)], ["t-dim", commands[k].d]]);
+        });
+        print(["t-dim", "tab completes · ↑↓ history · ctrl+l clears"]);
+      } },
+      whoami: { d: "who is this?", run: function () {
+        print([["t-str", profile.name], " — " + profile.role + " · " + profile.location]);
+        print(["t-dim", profile.roles.join(" · ")]);
+      } },
+      about: { d: "the short story", run: function () {
+        profile.about.forEach(function (a, i) { if (i) blank(); print(strip(a)); });
+      } },
+      experience: { d: "career, newest first", run: function () {
+        profile.experience.forEach(function (j) {
+          print([["t-num", j.period], "  ", ["t-str", j.title], " @ " + j.company]);
+          print(["t-dim", "  " + j.summary]);
+        });
+        print(["t-dim", "→ cd journey for the full timeline"]);
+      } },
+      projects: { d: "selected work", run: function () {
+        profile.projects.forEach(function (p, i) {
+          print([["t-num", String(i + 1).padStart(2, " ")], "  ", ["t-str", p.name], ["t-dim", "  " + p.org]]);
+        });
+        print(["t-dim", "→ try: project 1"]);
+      } },
+      project: { d: "", hidden: true, run: function (a) {
+        var p = profile.projects[parseInt(a[0], 10) - 1];
+        if (!p) return print(["t-err", "usage: project <1-" + profile.projects.length + ">"]);
+        print([["t-str", p.name], ["t-dim", " · " + p.org + " · "], ["t-ok", p.metric]]);
+        print(p.description);
+        print(["t-dim", p.tags.join(" · ")]);
+      } },
+      skills: { d: "the toolbox", run: function () {
+        profile.skills.forEach(function (g) { print([["t-key", g.group + ": "], g.items.join(", ")]); });
+      } },
+      contact: { d: "ways to reach me", run: function () {
+        print([["t-key", "email     "], { href: "mailto:" + c.email, text: c.email }]);
+        print([["t-key", "linkedin  "], { href: c.linkedin, text: "kashish-raheja" }]);
+        print([["t-key", "github    "], { href: c.github, text: "kashishraheja1809" }]);
+        print([["t-key", "resume    "], { href: c.resume, text: "Kashish_Raheja_Resume.pdf" }]);
+      } },
+      resume: { d: "open my résumé", run: function () { print("Opening résumé…"); open(c.resume); } },
+      linkedin: { d: "open LinkedIn", run: function () { print("Opening LinkedIn…"); open(c.linkedin); } },
+      github: { d: "open GitHub", hidden: true, run: function () { print("Opening GitHub…"); open(c.github); } },
+      email: { d: "write to me", hidden: true, run: function () { print("Opening your mail app…"); location.href = "mailto:" + c.email; } },
+      ls: { d: "list sections", run: function () {
+        print([["t-key", "about/  journey/  work/  skills/  contact/"], "  resume.pdf"]);
+      } },
+      cd: { d: "jump to a section (cd work)", run: function (a) {
+        var id = sections[(a[0] || "~").replace(/\/$/, "")];
+        if (!id) return print(["t-err", "cd: no such section: " + a[0]]);
+        print(["t-dim", "→ /" + (a[0] || "~")]);
+        go(id);
+      } },
+      theme: { d: "switch light/dark", run: function (a) {
+        var want = a[0] === "light" || a[0] === "dark" ? a[0] : null;
+        var now = root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        if (!want || want !== now) $(".theme-toggle").click();
+        print(["t-dim", "theme: " + (want || (now === "dark" ? "light" : "dark"))]);
+      } },
+      clear: { d: "clear the screen", run: function () { tOut.textContent = ""; $(".terminal__intro").style.display = "none"; } },
+      history: { d: "", hidden: true, run: function () { hist.forEach(function (h, i) { print(["t-dim", (i + 1) + "  " + h]); }); } },
+      echo: { d: "", hidden: true, run: function (a) { print(a.join(" ")); } },
+      date: { d: "", hidden: true, run: function () { print(new Date().toString()); } },
+      uptime: { d: "", hidden: true, run: function () { print("~10 years · still shipping · 0 unplanned retirements"); } },
+      sudo: { d: "", hidden: true, run: function (a) {
+        if (a.join(" ").toLowerCase() === "hire kashish") {
+          print(["t-dim", "[sudo] password for recruiter: ********"]);
+          print(["t-ok", "✓ Access granted. Excellent decision."]);
+          print([["t-dim", "Next step → "], { href: c.linkedin, text: "connect on LinkedIn" }, ["t-dim", " or "], { href: "mailto:" + c.email, text: "email me" }]);
+        } else {
+          print(["t-err", "recruiter is not in the sudoers file. This incident will be reported."]);
+          print(["t-dim", "hint: sudo hire kashish"]);
+        }
+      } },
+      rm: { d: "", hidden: true, run: function () { print(["t-err", "rm: permission denied — production is protected."]); print(["t-dim", "(this is what a good on-call process looks like)"]); } },
+      kubectl: { d: "", hidden: true, run: function () {
+        print(["t-dim", "NAME                READY   STATUS    RESTARTS"]);
+        ["leadership", "architecture", "ai-automation", "reliability"].forEach(function (n) {
+          print([(n + "                    ").slice(0, 20), "1/1     ", ["t-ok", "Running"], "   0"]);
+        });
+      } },
+      coffee: { d: "", hidden: true, run: function () { print("☕ brewing… builds run faster with coffee."); } },
+      exit: { d: "", hidden: true, run: function () { print("logout? but we were just getting started. try "); print(["t-ok", "contact"]); } }
+    };
+    var alias = { exp: "experience", journey: "experience", work: "projects", cat: "project", open: "project", hire: "contact", man: "help", "?": "help", pwd: "whoami" };
+
+    var run = function (raw) {
+      var line = raw.trim();
+      var echoLine = document.createElement("span");
+      echoLine.className = "o-line";
+      echoLine.innerHTML = '<span class="t-prompt">$</span> ';
+      echoLine.appendChild(document.createTextNode(line));
+      tOut.appendChild(echoLine);
+      if (line) {
+        hist.push(line); hIdx = hist.length;
+        var parts = line.split(/\s+/), name = parts[0].toLowerCase(), args = parts.slice(1);
+        name = alias[name] || name;
+        if (commands[name]) commands[name].run(args);
+        else print([["t-err", "command not found: " + parts[0]], ["t-dim", " — try help"]]);
+      }
+      tBody.scrollTop = tBody.scrollHeight;
+    };
+
+    var complete = function () {
+      var v = tInput.value, parts = v.split(/\s+/);
+      var pool = parts.length > 1 && parts[0] === "cd" ? Object.keys(sections) : Object.keys(commands).filter(function (k) { return !commands[k].hidden || k === "sudo"; });
+      var word = parts[parts.length - 1].toLowerCase();
+      var hits = pool.filter(function (k) { return k.indexOf(word) === 0; });
+      if (hits.length === 1) { parts[parts.length - 1] = hits[0]; tInput.value = parts.join(" ") + " "; }
+      else if (hits.length > 1) { run(v); tOut.lastChild.remove(); hist.pop(); print(["t-dim", hits.join("  ")]); tBody.scrollTop = tBody.scrollHeight; }
+    };
+
+    tInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); run(tInput.value); tInput.value = ""; }
+      else if (e.key === "Tab") { e.preventDefault(); complete(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); if (hIdx > 0) tInput.value = hist[--hIdx]; }
+      else if (e.key === "ArrowDown") { e.preventDefault(); hIdx = Math.min(hist.length, hIdx + 1); tInput.value = hist[hIdx] || ""; }
+      else if (e.key === "l" && e.ctrlKey) { e.preventDefault(); commands.clear.run([]); }
+    });
+    $$(".t-chip").forEach(function (b) {
+      b.addEventListener("click", function () { run(b.dataset.cmd); });
+    });
+    // Clicking anywhere in the terminal (but not on a link) focuses the prompt.
+    tBody.addEventListener("click", function (e) {
+      if (!e.target.closest("a") && !window.getSelection().toString()) tInput.focus({ preventScroll: true });
+    });
+    term.addEventListener("focusin", function () { term.classList.add("is-active"); term.style.transform = ""; });
+    term.addEventListener("focusout", function () { term.classList.remove("is-active"); });
+    // "/" from anywhere on the page jumps into the terminal.
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+        e.preventDefault(); tInput.focus();
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Hello robot: 3D model loads when near; waves on hover, tap and
      once when first seen. Falls back to an emoji hand if 3D fails.
      --------------------------------------------------------------- */
@@ -528,6 +704,7 @@
     var hero = $(".hero"), avatar = $(".terminal");
     if (hero && avatar) {
       hero.addEventListener("pointermove", function (e) {
+        if (avatar.classList.contains("is-active")) return; // hold still while typing
         var r = hero.getBoundingClientRect();
         var px = (e.clientX - r.left) / r.width - 0.5;
         var py = (e.clientY - r.top) / r.height - 0.5;
