@@ -28,6 +28,9 @@
     <a href="#contact">Contact</a>
     <span class="nav__pill" aria-hidden="true"></span>
   </nav>
+  <button class="cmdk-trigger" type="button" aria-label="Open command menu" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+    {{ partial "icon.html" "search" }}<kbd class="cmdk-trigger__kbd"><span data-mod>⌘</span>K</kbd>
+  </button>
   <button class="theme-toggle" type="button" aria-label="Toggle light and dark theme">
     <span class="theme-toggle__sun">{{ partial "icon.html" "sun" }}</span>
     <span class="theme-toggle__moon">{{ partial "icon.html" "moon" }}</span>
@@ -154,8 +157,8 @@
     <div class="timeline">
     <span class="timeline__rail" aria-hidden="true"><span class="timeline__fill"></span></span>
     <ol class="timeline__list">
-      {{ range $p.experience }}
-      <li class="job reveal{{ if .current }} job--current{{ end }}">
+      {{ range $j, $_ := $p.experience }}
+      <li id="job-{{ $j }}" class="job reveal{{ if .current }} job--current{{ end }}">
         <span class="job__node" aria-hidden="true"></span>
         <div class="job__meta">
           <span class="job__period mono">{{ .period }}</span>
@@ -204,7 +207,7 @@
 
     <div class="bento">
       {{ range $i, $pr := $p.projects }}
-      <article class="project card spotlight tilt reveal project--{{ $pr.size }} accent--{{ $pr.accent }}" style="--d: {{ mul (mod $i 3) 90 }}ms">
+      <article id="project-{{ $i }}" class="project card spotlight tilt reveal project--{{ $pr.size }} accent--{{ $pr.accent }}" style="--d: {{ mul (mod $i 3) 90 }}ms">
         <div class="project__glow" aria-hidden="true"></div>
         <div class="project__top">
           <span class="project__org mono">{{ $pr.org }}</span>
@@ -230,7 +233,7 @@
       <div class="skill-row reveal">
         <h3 class="skill-row__title mono">{{ .group }}</h3>
         <div class="skill-row__items">
-          {{ range .items }}<span class="chip">{{ . }}</span>{{ end }}
+          {{ range .items }}<span class="chip" data-skill="{{ . }}">{{ . }}</span>{{ end }}
         </div>
       </div>
       {{ end }}
@@ -280,6 +283,24 @@
     </div>
   </section>
 </main>
+
+<div class="cmdk" hidden>
+  <div class="cmdk__backdrop" data-close></div>
+  <div class="cmdk__panel" role="dialog" aria-modal="true" aria-label="Command menu">
+    <div class="cmdk__search">
+      {{ partial "icon.html" "search" }}
+      <input class="cmdk__input" type="text" placeholder="Search projects, skills…" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+      <kbd class="cmdk__esc" data-close>esc</kbd>
+    </div>
+    <div class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></div>
+    <div class="cmdk__foot mono" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span>
+      <span class="cmdk__count"></span>
+    </div>
+  </div>
+</div>
+<div class="toast" role="status" aria-live="polite"></div>
 
 <footer class="footer">
   <span>© {{ now.Year }} {{ $p.name }}</span>

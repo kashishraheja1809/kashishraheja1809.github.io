@@ -506,6 +506,267 @@
   }
 
   /* ---------------------------------------------------------------
+     Command palette (⌘K / Ctrl+K): fuzzy search over the whole site
+     --------------------------------------------------------------- */
+  var cmdk = $(".cmdk"), cInput = $(".cmdk__input"), cList = $(".cmdk__list");
+  var toastEl = $(".toast"), toastTimer;
+  var toast = function (msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2200);
+  };
+  if (cmdk && cInput && cList && profile) {
+    var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    if (!isMac) $$("[data-mod]").forEach(function (el) { el.textContent = "Ctrl "; });
+
+    var ICONS = {
+      hash: '<path d="M5 9h14M5 15h14M10 4l-2 16M16 4l-2 16"/>',
+      out: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+      copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+      file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+      theme: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+      term: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/>',
+      box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+      job: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',
+      chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+      phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>'
+    };
+    var svg = function (k) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + "</svg>";
+    };
+    var open = function (url) { window.open(url, "_blank", "noopener"); };
+    var flash = function (el) {
+      el.classList.remove("is-flash"); void el.offsetWidth; el.classList.add("is-flash");
+      setTimeout(function () { el.classList.remove("is-flash"); }, 2000);
+    };
+    var go = function (id, opts) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      opts = opts || {};
+      if (opts.expand) { var d = $("details", el); if (d) d.open = true; }
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: opts.center ? "center" : "start" });
+      if (opts.center) flash(opts.flash || el);
+    };
+    var c = profile.contact || {};
+    var items = [];
+    var add = function (group, icon, title, sub, kw, run) {
+      items.push({ group: group, icon: icon, title: title, sub: sub || "", kw: kw || "", run: run });
+    };
+
+    [["about", "About", "who I am, numbers, pillars"], ["experience", "Journey", "experience timeline, career"],
+     ["projects", "Work", "selected projects, portfolio"], ["skills", "Skills", "toolbox, tech stack, awards"],
+     ["contact", "Contact", "email, linkedin, get in touch"]].forEach(function (s) {
+      add("Go to", "hash", s[1], "", s[2], function () { go(s[0]); });
+    });
+
+    add("Actions", "copy", "Copy email address", c.email, "mail contact", function () {
+      var done = function () { toast("Email copied — " + c.email); };
+      var legacy = function () {
+        var ta = document.createElement("textarea");
+        ta.value = c.email; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (err) {}
+        ta.remove();
+        if (ok) done(); else location.href = "mailto:" + c.email;
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(c.email).then(done, legacy);
+      else legacy();
+    });
+    add("Actions", "file", "Open résumé", "PDF", "resume cv download", function () { open(c.resume); });
+    add("Actions", "out", "Connect on LinkedIn", "linkedin.com/in/kashish-raheja", "social profile hire", function () { open(c.linkedin); });
+    add("Actions", "out", "View GitHub", c.github && c.github.replace(/^https?:\/\//, ""), "code repos", function () { open(c.github); });
+    if (c.phone_link) add("Actions", "phone", "Call", c.phone, "phone mobile", function () { location.href = c.phone_link; });
+    add("Actions", "theme", "Toggle light / dark theme", "", "theme dark light mode appearance", function () {
+      var t = $(".theme-toggle"); if (!t) return;
+      var r = t.getBoundingClientRect();
+      t.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+    });
+    if (tInput) add("Actions", "term", "Open the terminal", "type help", "shell console cli command", function () {
+      go("top");
+      setTimeout(function () { tInput.focus({ preventScroll: true }); }, reduceMotion ? 0 : 450);
+    });
+
+    (profile.projects || []).forEach(function (p, i) {
+      add("Projects", "box", p.name, p.org + " · " + p.metric, (p.tags || []).join(" ") + " " + p.description, function () {
+        go("project-" + i, { center: true });
+      });
+    });
+    (profile.experience || []).forEach(function (j, i) {
+      add("Experience", "job", j.title + " — " + j.company, j.period, (j.stack || []).join(" ") + " " + j.summary + " " + (j.highlights || []).join(" "), function () {
+        go("job-" + i, { center: true, expand: true, flash: $("#job-" + i + " .job__card") });
+      });
+    });
+    (profile.skills || []).forEach(function (g) {
+      (g.items || []).forEach(function (name) {
+        var low = name.toLowerCase(), at = [];
+        (profile.experience || []).forEach(function (j) {
+          if ((j.stack || []).some(function (s) { return s.toLowerCase() === low; }) && at.indexOf(j.company) < 0) at.push(j.company);
+        });
+        var nProj = (profile.projects || []).filter(function (p) {
+          return (p.tags || []).some(function (t) { return t.toLowerCase() === low; });
+        }).length;
+        var sub = [g.group];
+        if (at.length) sub.push("used at " + at.join(", "));
+        if (nProj) sub.push(nProj + " project" + (nProj > 1 ? "s" : ""));
+        add("Skills", "chip", name, sub.join(" · "), "", function () {
+          var chip = $('.chip[data-skill="' + name.replace(/"/g, '\\"') + '"]');
+          if (!chip) return go("skills");
+          chip.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+          flash(chip);
+        });
+      });
+    });
+
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    var html = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); };
+    var fold = function (s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    items.forEach(function (it) { it.t = fold(it.title); it.hay = fold(it.title + " " + it.sub + " " + it.kw); });
+    var scoreTok = function (it, q) {
+      var t = it.t, hay = it.hay;
+      if (t.indexOf(q) === 0) return 100;
+      var wb = new RegExp("(^|[^a-z0-9])" + esc(q));
+      if (wb.test(t)) return 80;
+      if (t.indexOf(q) > -1) return 60;
+      if (wb.test(hay)) return 40;
+      if (q.length > 2 && hay.indexOf(q) > -1) return 25;
+      for (var i = 0, k = 0; i < t.length && k < q.length; i++) if (t[i] === q[k]) k++;
+      return k === q.length && q.length > 2 ? 10 : 0;
+    };
+    var results = [], active = 0, lastFocus = null;
+
+    var mark = function (title, q) {
+      if (!q) return html(title);
+      var f = fold(title);
+      if (f.length !== title.length) return html(title);
+      var on = [];
+      q.split(/\s+/).filter(Boolean).forEach(function (tok) {
+        var at = f.indexOf(tok);
+        for (var i = at; at > -1 && i < at + tok.length; i++) on[i] = true;
+      });
+      var out = "";
+      for (var i = 0; i < title.length; i++) {
+        if (on[i] && !on[i - 1]) out += "<mark>";
+        out += html(title[i]);
+        if (on[i] && !on[i + 1]) out += "</mark>";
+      }
+      return out;
+    };
+
+    var render = function () {
+      var q = fold(cInput.value.trim());
+      if (!q) {
+        var first = ["Actions", "Go to", "Projects"];
+        results = items.filter(function (it) { return first.indexOf(it.group) > -1; })
+          .sort(function (a, b) { return first.indexOf(a.group) - first.indexOf(b.group); });
+      } else {
+        var toks = q.split(/\s+/);
+        var ALIAS = { payment: "pay", payments: "pay", fintech: "money", banking: "money", cv: "resume", hire: "linkedin",
+          ml: "ai", genai: "ai", llms: "llm", k8s: "kubernetes", golang: "go", js: "javascript", ts: "typescript" };
+        var tryTok = function (it, tok) {
+          var v = scoreTok(it, tok);
+          if (!v && ALIAS[tok]) v = scoreTok(it, ALIAS[tok]) * 0.9;
+          if (!v && tok.length > 4 && /s$/.test(tok)) v = scoreTok(it, tok.slice(0, -1)) * 0.9;
+          return v;
+        };
+        results = items.map(function (it, i) {
+          var s = 0;
+          for (var k = 0; k < toks.length; k++) { var v = tryTok(it, toks[k]); if (!v) return null; s += v; }
+          return { it: it, s: s - i * 0.001 };
+        }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).map(function (r) { return r.it; });
+        // keep groups together, ordered by their best hit
+        var order = [];
+        results.forEach(function (it) { if (order.indexOf(it.group) < 0) order.push(it.group); });
+        results.sort(function (a, b) { return order.indexOf(a.group) - order.indexOf(b.group); });
+      }
+      var out = "", prev = null;
+      results.forEach(function (it, i) {
+        if (it.group !== prev) { out += '<div class="cmdk__group" role="presentation">' + it.group + "</div>"; prev = it.group; }
+        out += '<div class="cmdk__item" role="option" id="cmdk-opt-' + i + '" data-i="' + i + '" aria-selected="false" style="--i:' + Math.min(i, 12) + '">' +
+          '<span class="cmdk__icon">' + svg(it.icon) + "</span>" +
+          '<span class="cmdk__text"><span class="cmdk__title">' + mark(it.title, q) + "</span>" +
+          (it.sub ? '<span class="cmdk__sub">' + html(it.sub) + "</span>" : "") + "</span>" +
+          '<span class="cmdk__enter" aria-hidden="true">↵</span></div>';
+      });
+      if (!results.length) {
+        out = '<div class="cmdk__empty">No matches for “' + html(cInput.value.trim()) + '”.<br><span>Try <b>kafka</b>, <b>payments</b>, <b>AI</b> or <b>résumé</b>.</span></div>';
+      }
+      cList.innerHTML = '<span class="cmdk__hl" aria-hidden="true"></span>' + out;
+      $(".cmdk__count", cmdk).textContent = q ? results.length + " result" + (results.length === 1 ? "" : "s") : "";
+      setActive(0, true);
+    };
+
+    var setActive = function (i, instant) {
+      var opts = $$(".cmdk__item", cList), hl = $(".cmdk__hl", cList);
+      if (!opts.length) { cInput.removeAttribute("aria-activedescendant"); if (hl) hl.style.opacity = 0; return; }
+      active = (i + opts.length) % opts.length;
+      opts.forEach(function (o, k) { o.setAttribute("aria-selected", k === active ? "true" : "false"); });
+      var el = opts[active];
+      cInput.setAttribute("aria-activedescendant", el.id);
+      hl.classList.toggle("is-instant", !!instant);
+      hl.style.opacity = 1;
+      hl.style.height = el.offsetHeight + "px";
+      hl.style.transform = "translateY(" + el.offsetTop + "px)";
+      var top = el.offsetTop, bot = top + el.offsetHeight;
+      if (top < cList.scrollTop + 28) cList.scrollTop = Math.max(0, top - 28);
+      else if (bot > cList.scrollTop + cList.clientHeight) cList.scrollTop = bot - cList.clientHeight + 8;
+    };
+
+    var isOpen = function () { return !cmdk.hidden; };
+    var openPalette = function () {
+      if (isOpen()) return;
+      lastFocus = document.activeElement;
+      cmdk.hidden = false;
+      root.classList.add("cmdk-open");
+      cInput.value = "";
+      render();
+      cInput.focus({ preventScroll: true });
+      requestAnimationFrame(function () { cmdk.classList.add("is-open"); });
+    };
+    var closePalette = function (keepFocus) {
+      if (!isOpen()) return;
+      cmdk.classList.remove("is-open");
+      root.classList.remove("cmdk-open");
+      cmdk.hidden = true;
+      if (!keepFocus && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    };
+    var runActive = function (i) {
+      var it = results[i == null ? active : i];
+      if (!it) return;
+      closePalette(true);
+      if (lastFocus && lastFocus.blur && lastFocus !== document.body) lastFocus.blur();
+      it.run();
+    };
+
+    cInput.addEventListener("input", render);
+    cInput.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || (e.key === "n" && e.ctrlKey)) { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === "ArrowUp" || (e.key === "p" && e.ctrlKey)) { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === "Enter") { e.preventDefault(); runActive(); }
+      else if (e.key === "Tab") { e.preventDefault(); setActive(active + (e.shiftKey ? -1 : 1)); }
+    });
+    cList.addEventListener("pointermove", function (e) {
+      var o = e.target.closest(".cmdk__item");
+      if (o && +o.dataset.i !== active) setActive(+o.dataset.i);
+    });
+    cList.addEventListener("click", function (e) {
+      var o = e.target.closest(".cmdk__item");
+      if (o) runActive(+o.dataset.i);
+    });
+    cmdk.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closePalette(); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        isOpen() ? closePalette() : openPalette();
+      } else if (e.key === "Escape" && isOpen()) {
+        e.preventDefault(); closePalette();
+      }
+    });
+    $$(".cmdk-trigger").forEach(function (b) { b.addEventListener("click", openPalette); });
+  }
+
+  /* ---------------------------------------------------------------
      Hello robot: 3D model loads when near; waves on hover, tap and
      once when first seen. Falls back to an emoji hand if 3D fails.
      --------------------------------------------------------------- */
