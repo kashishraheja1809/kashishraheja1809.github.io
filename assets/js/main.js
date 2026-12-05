@@ -338,7 +338,7 @@
   if (term && tInput && tOut && profile) {
     var hist = [], hIdx = 0;
     var strip = function (h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
-    var sections = { about: "about", journey: "experience", experience: "experience", work: "projects", projects: "projects", skills: "skills", contact: "contact", top: "top", home: "top", "~": "top" };
+    var tSections = { about: "about", journey: "experience", experience: "experience", work: "projects", projects: "projects", skills: "skills", contact: "contact", top: "top", home: "top", "~": "top" };
 
     // A line is a list of parts: "text", ["class", "text"] or {href, text}.
     var print = function (parts) {
@@ -417,7 +417,7 @@
         print([["t-key", "about/  journey/  work/  skills/  contact/"], "  resume.pdf"]);
       } },
       cd: { d: "jump to a section (cd work)", run: function (a) {
-        var id = sections[(a[0] || "~").replace(/\/$/, "")];
+        var id = tSections[(a[0] || "~").replace(/\/$/, "")];
         if (!id) return print(["t-err", "cd: no such section: " + a[0]]);
         print(["t-dim", "→ /" + (a[0] || "~")]);
         go(id);
@@ -474,7 +474,7 @@
 
     var complete = function () {
       var v = tInput.value, parts = v.split(/\s+/);
-      var pool = parts.length > 1 && parts[0] === "cd" ? Object.keys(sections) : Object.keys(commands).filter(function (k) { return !commands[k].hidden || k === "sudo"; });
+      var pool = parts.length > 1 && parts[0] === "cd" ? Object.keys(tSections) : Object.keys(commands).filter(function (k) { return !commands[k].hidden || k === "sudo"; });
       var word = parts[parts.length - 1].toLowerCase();
       var hits = pool.filter(function (k) { return k.indexOf(word) === 0; });
       if (hits.length === 1) { parts[parts.length - 1] = hits[0]; tInput.value = parts.join(" ") + " "; }
